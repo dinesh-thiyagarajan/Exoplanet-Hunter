@@ -3,7 +3,9 @@ agp = "8.7.3"
 kotlin = "1.9.24"
 ksp = "1.9.24-1.0.20"
 compose-compiler = "1.5.14"
-compose-bom = "2024.06.00"
+# 2024.12.01 = Compose 1.7.6. 1.6.x crashes in DeleteSurroundingTextInCodePointsCommand
+# (EditingBuffer.delete(-1, 0)) when the IME deletes before a cursor at offset 0.
+compose-bom = "2024.12.01"
 core-ktx = "1.12.0"
 lifecycle = "2.7.0"
 activity-compose = "1.8.2"

@@ -13,9 +13,8 @@ object AdManager {
     private val _adsEnabled = MutableStateFlow(false)
 
     /**
-     * Whether ads are enabled, as an observable flow so composables react when the
-     * value changes at runtime. Ads are off until Remote Config enables them via
-     * [setAdsEnabled] (fail-closed default).
+     * Whether ads are enabled, as an observable flow for composables. Off unless the app
+     * calls [setAdsEnabled] with `true` (a build setting in the app module).
      */
     val adsEnabledFlow: StateFlow<Boolean> = _adsEnabled.asStateFlow()
 
@@ -33,7 +32,7 @@ object AdManager {
 
     /**
      * Call once from [Application.onCreate] to configure the ad-unit IDs. Ads remain
-     * disabled until [setAdsEnabled] is called with `true` (driven by Remote Config).
+     * disabled until [setAdsEnabled] is called with `true`.
      *
      * @param unitId          Banner ad-unit ID to use throughout the app.
      * @param interstitialId  Interstitial ad-unit ID (blank disables interstitials).

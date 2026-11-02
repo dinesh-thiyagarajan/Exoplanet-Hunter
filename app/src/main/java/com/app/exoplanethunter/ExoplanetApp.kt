@@ -15,12 +15,12 @@ class ExoplanetApp : Application() {
     override fun onCreate() {
         super.onCreate()
 
-        // Ads stay off until Remote Config enables them ("ads_enabled", default false),
-        // applied by RemoteConfigManager below.
+        // Ads are a build setting (BuildConfig.ADS_ENABLED, off), not a Remote Config value.
         AdManager.initialize(
             unitId = BuildConfig.ADMOB_AD_UNIT_ID,
             interstitialId = BuildConfig.ADMOB_INTERSTITIAL_AD_UNIT_ID
         )
+        AdManager.setAdsEnabled(this, BuildConfig.ADS_ENABLED)
 
         startKoin {
             androidLogger()

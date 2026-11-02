@@ -2,7 +2,6 @@ package com.app.exoplanethunter.config
 
 import android.content.Context
 import com.app.exoplanethunter.BuildConfig
-import com.app.exoplanethunter.ads.AdManager
 import com.app.exoplanethunter.discovery.DiscoveryPreferences
 import com.app.exoplanethunter.discovery.DiscoveryScheduler
 import com.app.exoplanethunter.spacefacts.SpaceFactPreferences
@@ -11,55 +10,48 @@ import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
 
 /**
- * Firebase Remote Config gate for the periodic space-fact notification.
+ * Firebase Remote Config: a few kill switches and intervals that can change without a release.
+ * Every value has a safe in-app default, so nothing needs to be set in the console.
  *
  * Server-controlled values:
- *  - [KEY_NOTIFICATIONS_ENABLED] — turn the local notification on/off remotely.
- *  - [KEY_INTERVAL_HOURS] — how many hours between notifications.
- *  - [KEY_COMPARE_ENABLED] — show/hide the planet-compare feature remotely.
- *  - [KEY_ADS_ENABLED] — turn ads on/off remotely (fail-closed: off until the server says on).
- *  - [KEY_UPDATE_ENABLED] / [KEY_UPDATE_MIN_VERSION_CODE] — in-app update prompt, and the
- *    oldest version allowed to skip it (older ones must update).
+ *  - [KEY_INTERVAL_HOURS] — hours between space-fact notifications; 0 turns them off.
+ *  - [KEY_DISCOVERY_INTERVAL_HOURS] — hours between new-planet checks against the NASA archive;
+ *    0 turns them off.
+ *    Both are at least [MIN_INTERVAL_HOURS] when on (see [intervalOrOff]).
+ *  - [KEY_UPDATE_MIN_VERSION_CODE] — the oldest version allowed to skip the update prompt
+ *    (older ones get Play's full-screen, must-update flow).
  *
- * Notification values are mirrored into [SpaceFactPreferences] so the existing worker/scheduler
- * keep reading a single local source of truth; the compare flag is published to [FeatureFlags]
- * for the UI to observe. Values are refreshed from the server on launch.
+ * Fixed in the app instead: ads ([BuildConfig.ADS_ENABLED]), the review request (every 60
+ * days, see AppReviewManager) and the update prompt (always on).
+ *
+ * Fetches are paid beyond Firebase's free daily allowance, so the app fetches at most every
+ * [FETCH_INTERVAL_SECONDS]; reads between fetches come from the on-device cache and are free.
  */
 object RemoteConfigManager {
 
-    const val KEY_NOTIFICATIONS_ENABLED = "space_fact_notifications_enabled"
     const val KEY_INTERVAL_HOURS = "space_fact_interval_hours"
-    const val KEY_DISCOVERY_ENABLED = "new_discovery_notifications_enabled"
     const val KEY_DISCOVERY_INTERVAL_HOURS = "new_discovery_interval_hours"
-    const val KEY_COMPARE_ENABLED = "compare_feature_enabled"
-    const val KEY_REVIEW_ENABLED = "in_app_review_enabled"
-    const val KEY_REVIEW_INTERVAL_DAYS = "in_app_review_interval_days"
-    const val KEY_ADS_ENABLED = "ads_enabled"
-    const val KEY_UPDATE_ENABLED = "in_app_update_enabled"
     const val KEY_UPDATE_MIN_VERSION_CODE = "in_app_update_min_version_code"
 
-    // Minimum sane interval (also respects WorkManager's 15-minute periodic floor).
-    private const val MIN_INTERVAL_HOURS = 1L
+    // Floor for both notification intervals, so a mistyped value can't notify or hit the
+    // NASA archive every hour.
+    private const val MIN_INTERVAL_HOURS = 12L
+
+    // Firebase's own default. A console change reaches everyone within this time.
+    private const val FETCH_INTERVAL_SECONDS = 12 * 60 * 60L
 
     fun initializeAndApply(context: Context) {
         val remoteConfig = FirebaseRemoteConfig.getInstance()
 
         val settings = FirebaseRemoteConfigSettings.Builder()
-            .setMinimumFetchIntervalInSeconds(if (BuildConfig.DEBUG) 0 else 3600)
+            .setMinimumFetchIntervalInSeconds(if (BuildConfig.DEBUG) 0 else FETCH_INTERVAL_SECONDS)
             .build()
         remoteConfig.setConfigSettingsAsync(settings)
 
         remoteConfig.setDefaultsAsync(
             mapOf(
-                KEY_NOTIFICATIONS_ENABLED to true,
                 KEY_INTERVAL_HOURS to SpaceFactPreferences.DEFAULT_INTERVAL_HOURS,
-                KEY_DISCOVERY_ENABLED to true,
                 KEY_DISCOVERY_INTERVAL_HOURS to DiscoveryPreferences.DEFAULT_INTERVAL_HOURS,
-                KEY_COMPARE_ENABLED to true,
-                KEY_REVIEW_ENABLED to true,
-                KEY_REVIEW_INTERVAL_DAYS to 60L,
-                KEY_ADS_ENABLED to false,
-                KEY_UPDATE_ENABLED to true,
                 KEY_UPDATE_MIN_VERSION_CODE to 0L
             )
         )
@@ -73,30 +65,25 @@ object RemoteConfigManager {
     }
 
     private fun applyToPrefs(context: Context, remoteConfig: FirebaseRemoteConfig) {
-        // Remote value is a kill switch only — the user's own toggle (Settings screen) is a
-        // separate preference so a config refresh never reverts their choice.
+        // The remote interval is also the kill switch (0 = off). The user's own toggle (Settings
+        // screen) is a separate preference, so a config refresh never reverts their choice.
         val prefs = SpaceFactPreferences(context)
-        prefs.remoteNotificationsEnabled = remoteConfig.getBoolean(KEY_NOTIFICATIONS_ENABLED)
-        prefs.intervalHours = remoteConfig.getLong(KEY_INTERVAL_HOURS)
-            .coerceAtLeast(MIN_INTERVAL_HOURS)
+        val factHours = intervalOrOff(remoteConfig.getLong(KEY_INTERVAL_HOURS))
+        prefs.remoteNotificationsEnabled = factHours != null
+        factHours?.let { prefs.intervalHours = it }
         SpaceFactScheduler.schedule(context)
 
-        // Background "new worlds confirmed" check — same kill-switch pattern as the facts.
+        // Background "new worlds confirmed" check — same pattern as the facts.
         val discoveryPrefs = DiscoveryPreferences(context)
-        discoveryPrefs.remoteDiscoveryEnabled = remoteConfig.getBoolean(KEY_DISCOVERY_ENABLED)
-        discoveryPrefs.intervalHours = remoteConfig.getLong(KEY_DISCOVERY_INTERVAL_HOURS)
-            .coerceAtLeast(MIN_INTERVAL_HOURS)
+        val discoveryHours = intervalOrOff(remoteConfig.getLong(KEY_DISCOVERY_INTERVAL_HOURS))
+        discoveryPrefs.remoteDiscoveryEnabled = discoveryHours != null
+        discoveryHours?.let { discoveryPrefs.intervalHours = it }
         DiscoveryScheduler.schedule(context)
 
-        FeatureFlags.setCompareEnabled(remoteConfig.getBoolean(KEY_COMPARE_ENABLED))
-        FeatureFlags.reviewEnabled = remoteConfig.getBoolean(KEY_REVIEW_ENABLED)
-        // Never more often than monthly, whatever the server says.
-        FeatureFlags.reviewIntervalDays = remoteConfig.getLong(KEY_REVIEW_INTERVAL_DAYS).toInt().coerceAtLeast(30)
-        FeatureFlags.updateEnabled = remoteConfig.getBoolean(KEY_UPDATE_ENABLED)
         FeatureFlags.updateMinVersionCode = remoteConfig.getLong(KEY_UPDATE_MIN_VERSION_CODE)
-
-        // Fail-closed: ads stay off (in-app default false) until the server enables them.
-        // A cached activated value applies immediately on later launches, before any fetch.
-        AdManager.setAdsEnabled(context, remoteConfig.getBoolean(KEY_ADS_ENABLED))
     }
+
+    /** A remote interval in hours: null (off) for 0 or less, otherwise at least [MIN_INTERVAL_HOURS]. */
+    internal fun intervalOrOff(hours: Long): Long? =
+        if (hours <= 0) null else hours.coerceAtLeast(MIN_INTERVAL_HOURS)
 }

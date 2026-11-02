@@ -27,8 +27,8 @@ android {
         applicationId = "com.app.exoplanethunter"
         minSdk = libs.versions.min.sdk.get().toInt()
         targetSdk = libs.versions.target.sdk.get().toInt()
-        versionCode = 42
-        versionName = "2.0.0"
+        versionCode = 43
+        versionName = "2.0.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -39,6 +39,8 @@ android {
         // by Firebase Remote Config ("ads_enabled", default off) — see RemoteConfigManager.
         buildConfigField("String", "ADMOB_AD_UNIT_ID", "\"$admobAdUnitId\"")
         buildConfigField("String", "ADMOB_INTERSTITIAL_AD_UNIT_ID", "\"$admobInterstitialAdUnitId\"")
+        // Ads are decided per release, not remotely. Off: set to true to ship a build with ads.
+        buildConfigField("boolean", "ADS_ENABLED", "false")
 
         // Manifest placeholder for AdMob App ID
         manifestPlaceholders["ADMOB_APP_ID"] = admobAppId

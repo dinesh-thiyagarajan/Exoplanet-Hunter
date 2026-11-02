@@ -74,7 +74,6 @@ import com.app.exoplanethunter.ads.AdBannerCard
 import com.app.exoplanethunter.ads.bannerAdsVisible
 import com.app.exoplanethunter.ads.rememberBannerAdPool
 import com.app.exoplanethunter.ads.InterstitialAdController
-import com.app.exoplanethunter.config.FeatureFlags
 import com.app.exoplanethunter.exoplanet.domain.model.Exoplanet
 import com.app.exoplanethunter.presentation.components.AlmanacChip
 import com.app.exoplanethunter.presentation.components.AlmanacOutlinedButton
@@ -116,11 +115,6 @@ fun PlanetListScreen(
     val adPool = rememberBannerAdPool()
     var showSortSheet by remember { mutableStateOf(false) }
     val activity = LocalContext.current as? Activity
-    val compareEnabled by FeatureFlags.compareEnabled.collectAsState()
-
-    LaunchedEffect(compareEnabled) {
-        if (!compareEnabled && viewModel.compareMode) viewModel.exitCompareMode()
-    }
 
     // New filter / search / sort results start at the top, not at the old list's position.
     var handledScrollReset by rememberSaveable { mutableIntStateOf(viewModel.scrollResetCount) }
@@ -222,13 +216,11 @@ fun PlanetListScreen(
                                 .padding(vertical = 8.dp)
                         )
                         Spacer(modifier = Modifier.weight(1f))
-                        if (compareEnabled) {
-                            AlmanacOutlinedButton(
-                                label = stringResource(if (viewModel.compareMode) R.string.compare_exit else R.string.compare_action),
-                                onClick = viewModel::toggleCompareMode,
-                                active = viewModel.compareMode
-                            )
-                        }
+                        AlmanacOutlinedButton(
+                            label = stringResource(if (viewModel.compareMode) R.string.compare_exit else R.string.compare_action),
+                            onClick = viewModel::toggleCompareMode,
+                            active = viewModel.compareMode
+                        )
                     }
                 }
             },

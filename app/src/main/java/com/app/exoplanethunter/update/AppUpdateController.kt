@@ -73,7 +73,6 @@ class AppUpdateController(
      * request) can stay out of its way.
      */
     fun checkForUpdate(onChecked: (prompted: Boolean) -> Unit = {}) {
-        if (!FeatureFlags.updateEnabled) return onChecked(false)
         manager.appUpdateInfo
             .addOnSuccessListener { info -> onChecked(maybePrompt(info)) }
             .addOnFailureListener { e ->

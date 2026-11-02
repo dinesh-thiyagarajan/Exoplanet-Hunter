@@ -3,14 +3,13 @@ package com.app.exoplanethunter.review
 import android.app.Activity
 import android.util.Log
 import com.app.exoplanethunter.BuildConfig
-import com.app.exoplanethunter.config.FeatureFlags
 import com.google.android.play.core.review.ReviewManagerFactory
 import com.google.android.play.core.review.testing.FakeReviewManager
 
 /**
  * Requests the Google Play in-app review dialog once a user has shown sustained engagement
- * (a few launches and [FeatureFlags.reviewIntervalDays] of use, 60 by default), then again at
- * most once every [FeatureFlags.reviewIntervalDays].
+ * (a few launches and [INTERVAL_DAYS] days since install), then again at most once every
+ * [INTERVAL_DAYS] days.
  *
  * Note: the Play API decides whether the dialog actually appears and is quota-limited, so a
  * successful flow may show nothing. We never gate critical UX on it.
@@ -19,6 +18,9 @@ object AppReviewManager {
 
     private const val TAG = "AppReview"
     private const val MIN_LAUNCHES = 3
+
+    /** Days after install before the first request, and between requests after that. */
+    const val INTERVAL_DAYS = 60
     private const val DAY_MILLIS = 24 * 60 * 60 * 1000L
 
     /** Set when another prompt (an app update) was shown this session; then we don't ask. */
@@ -34,7 +36,7 @@ object AppReviewManager {
      * from the planet detail screen once someone has spent a moment with a planet.
      */
     fun maybeRequestReview(activity: Activity) {
-        if (!FeatureFlags.reviewEnabled || heldThisSession) return
+        if (heldThisSession) return
 
         val prefs = ReviewPreferences(activity)
         val due = isReviewDue(
@@ -42,7 +44,7 @@ object AppReviewManager {
             firstLaunchMillis = prefs.firstLaunchMillis,
             lastRequestedMillis = prefs.lastRequestedMillis,
             nowMillis = System.currentTimeMillis(),
-            intervalDays = FeatureFlags.reviewIntervalDays,
+            intervalDays = INTERVAL_DAYS,
         )
         if (!due) return
 

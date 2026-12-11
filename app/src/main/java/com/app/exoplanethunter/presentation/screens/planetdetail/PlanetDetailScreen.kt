@@ -44,7 +44,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.app.exoplanethunter.R
-import com.app.exoplanethunter.ads.AdBannerCard
 import com.app.exoplanethunter.presentation.components.AppIcons
 import com.app.exoplanethunter.presentation.components.BareIconButton
 import com.app.exoplanethunter.presentation.components.SizeToScaleCard
@@ -205,8 +204,6 @@ fun PlanetDetailContent(
                     }
 
                     Section(delay = 200) { PropertiesSection(planet = planet) }
-
-                    AdBannerCard()
 
                     Section(delay = 240) { DiscoverySection(planet = planet) }
 

@@ -32,7 +32,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.app.exoplanethunter.R
-import com.app.exoplanethunter.ads.AdBannerCard
 import com.app.exoplanethunter.exoplanet.domain.model.LabelCount
 import com.app.exoplanethunter.presentation.theme.AlmanacData
 import com.app.exoplanethunter.presentation.theme.AlmanacEyebrow
@@ -105,9 +104,7 @@ fun StatisticsScreen(
                 MethodBars(grouped, onSelect = { if (it != other) onMethodSelected(it) })
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
-            AdBannerCard()
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(28.dp))
 
             StatSection(stringResource(R.string.stats_section_years)) {
                 YearColumns(stats.yearCounts)

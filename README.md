@@ -22,7 +22,6 @@ The project follows **Clean Architecture** with strict layer separation, organis
 :app            → UI, navigation, ViewModels, DI wiring (entry point)
 :exoplanet      → Data layer (CSV, Room) + Domain layer (use cases, models)
 :ml             → TensorFlow Lite inference for habitability + planet type
-:ads            → AdMob banner integration
 :analytics      → Firebase Analytics event tracking
 ```
 
@@ -42,7 +41,6 @@ The project follows **Clean Architecture** with strict layer separation, organis
 - **Persistence**: Room `2.6.1`
 - **ML runtime**: TensorFlow Lite `2.17.0`
 - **Analytics & Crashlytics**: Firebase BOM `33.7.0`
-- **Ads**: Google Mobile Ads SDK `23.6.0`
 - **Language / build**: Kotlin `1.9.24`, AGP `8.7.3`, JDK 17, `minSdk 29`, `targetSdk 36`
 
 ---
@@ -90,18 +88,9 @@ Both `.tflite` models were trained offline on a dataset derived from the NASA Ex
 ./gradlew clean bundleRelease
 ```
 
-### Ad configuration
+### No ads
 
-Ad-unit IDs come from `local.properties` entries (kept out of source control):
-
-```properties
-ADMOB_APP_ID=ca-app-pub-xxxxx~yyyyy
-ADMOB_AD_UNIT_ID=ca-app-pub-xxxxx/zzzzz
-```
-
-Whether ads are shown is controlled by the Firebase Remote Config boolean
-`ads_enabled` (see `RemoteConfigManager`). It is fail-closed: ads stay off —
-and no ad SDK calls are made — until the server value enables them.
+The app is ad-free: it contains no ad SDK and shows no ads.
 
 ---
 

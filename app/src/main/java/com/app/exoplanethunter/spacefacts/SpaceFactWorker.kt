@@ -20,6 +20,16 @@ class SpaceFactWorker(
         val prefs = SpaceFactPreferences(applicationContext)
         if (!prefs.notificationsEnabled) return Result.success()
 
+        // A restarted schedule or a duplicate run must not post a second fact the same day.
+        // The debug trigger sets KEY_FORCE to skip this.
+        val forced = inputData.getBoolean(KEY_FORCE, false)
+        if (!forced && SpaceFactScheduler.isTooSoon(
+                nowMillis = System.currentTimeMillis(),
+                lastShownAtMillis = prefs.lastShownAtMillis,
+                intervalHours = prefs.intervalHours
+            )
+        ) return Result.success()
+
         var unshown = facts.filterNot { it.id in prefs.shownFactIds }
 
         // Every fact has been shown — start a new cycle, but avoid immediately repeating the
@@ -35,5 +45,10 @@ class SpaceFactWorker(
         prefs.markShown(fact.id)
 
         return Result.success()
+    }
+
+    companion object {
+        /** Input flag: post a fact even if the last one was recent (debug trigger only). */
+        const val KEY_FORCE = "force"
     }
 }

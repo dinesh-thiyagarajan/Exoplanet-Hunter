@@ -17,5 +17,4 @@ rootProject.name = "Exoplanet Hunter"
 include(":app")
 include(":exoplanet")
 include(":ml")
-include(":ads")
 include(":analytics")

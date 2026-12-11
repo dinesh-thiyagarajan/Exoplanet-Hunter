@@ -21,8 +21,8 @@ import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
  *  - [KEY_UPDATE_MIN_VERSION_CODE] — the oldest version allowed to skip the update prompt
  *    (older ones get Play's full-screen, must-update flow).
  *
- * Fixed in the app instead: ads ([BuildConfig.ADS_ENABLED]), the review request (every 60
- * days, see AppReviewManager) and the update prompt (always on).
+ * Fixed in the app instead: the review request (every 60 days, see AppReviewManager) and the
+ * update prompt (always on). The app has no ads.
  *
  * Fetches are paid beyond Firebase's free daily allowance, so the app fetches at most every
  * [FETCH_INTERVAL_SECONDS]; reads between fetches come from the on-device cache and are free.

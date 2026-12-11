@@ -45,11 +45,18 @@ class SpaceFactPreferences(context: Context) {
         get() = prefs.getInt(KEY_LAST_SHOWN_ID, -1)
         set(value) = prefs.edit().putInt(KEY_LAST_SHOWN_ID, value).apply()
 
-    /** Record a fact id as shown in the current cycle. */
-    fun markShown(id: Int) {
+    /** When the last fact notification was posted (epoch millis), or 0 if never. */
+    val lastShownAtMillis: Long
+        get() = prefs.getLong(KEY_LAST_SHOWN_AT, 0L)
+
+    /** Record a fact id as shown in the current cycle, and when. */
+    fun markShown(id: Int, atMillis: Long = System.currentTimeMillis()) {
         val updated = shownFactIds.map { it.toString() }.toMutableSet()
         updated.add(id.toString())
-        prefs.edit().putStringSet(KEY_SHOWN_IDS, updated).apply()
+        prefs.edit()
+            .putStringSet(KEY_SHOWN_IDS, updated)
+            .putLong(KEY_LAST_SHOWN_AT, atMillis)
+            .apply()
         lastShownId = id
     }
 
@@ -65,6 +72,7 @@ class SpaceFactPreferences(context: Context) {
         private const val KEY_INTERVAL_HOURS = "interval_hours"
         private const val KEY_SHOWN_IDS = "shown_fact_ids"
         private const val KEY_LAST_SHOWN_ID = "last_shown_id"
+        private const val KEY_LAST_SHOWN_AT = "last_shown_at_millis"
 
         /** Default cadence: once a day. With 200 facts that is ~200 days before the cycle repeats. */
         const val DEFAULT_INTERVAL_HOURS = 24L
@@ -77,5 +85,12 @@ class SpaceFactPreferences(context: Context) {
          * users have already churned. A few hours lands it while the app is still memorable.
          */
         const val FIRST_RUN_DELAY_HOURS = 3L
+
+        /**
+         * How much earlier than a full interval a run may still post a fact. WorkManager's
+         * timing drifts a little, so a run slightly early is fine; anything earlier than this
+         * (a restarted schedule, a duplicate run) is skipped.
+         */
+        const val EARLY_RUN_SLACK_HOURS = 4L
     }
 }

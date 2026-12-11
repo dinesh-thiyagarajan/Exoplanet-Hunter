@@ -9,11 +9,12 @@ import com.app.exoplanethunter.R
 /**
  * Downloadable Google Fonts for the Matcha Night design.
  *
- * - [HeadlineFamily] (Caprasimo) — screen titles, planet names, section titles, buttons.
- * - [BodyFamily] (Figtree) — interface, body copy and data (with tabular figures).
+ * - [HeadlineFamily] (Geist SemiBold) — screen titles, planet names, section titles.
+ * - [BodyFamily] (Geist) — interface, body copy and buttons.
+ * - [MonoFamily] (Geist Mono) — data values and small caps labels.
  *
  * Fonts are fetched from Google Play Services on first launch and cached; until
- * then Compose falls back to the platform serif/sans.
+ * then Compose falls back to the platform sans and monospace.
  */
 private val provider = GoogleFont.Provider(
     providerAuthority = "com.google.android.gms.fonts",
@@ -21,22 +22,28 @@ private val provider = GoogleFont.Provider(
     certificates = R.array.com_google_android_gms_fonts_certs
 )
 
-private val caprasimo = GoogleFont("Caprasimo")
-private val figtree = GoogleFont("Figtree")
+private val geist = GoogleFont("Geist")
+private val geistMono = GoogleFont("Geist Mono")
 
+// Headlines only ever use SemiBold; registering just that weight means a title
+// with no explicit weight (e.g. the splash) still resolves to it.
 val HeadlineFamily = FontFamily(
-    Font(googleFont = caprasimo, fontProvider = provider, weight = FontWeight.Normal),
+    Font(googleFont = geist, fontProvider = provider, weight = FontWeight.SemiBold),
 )
 
 val BodyFamily = FontFamily(
-    Font(googleFont = figtree, fontProvider = provider, weight = FontWeight.Normal),
-    Font(googleFont = figtree, fontProvider = provider, weight = FontWeight.Medium),
-    Font(googleFont = figtree, fontProvider = provider, weight = FontWeight.SemiBold),
-    Font(googleFont = figtree, fontProvider = provider, weight = FontWeight.Bold),
-    Font(googleFont = figtree, fontProvider = provider, weight = FontWeight.ExtraBold),
+    Font(googleFont = geist, fontProvider = provider, weight = FontWeight.Normal),
+    Font(googleFont = geist, fontProvider = provider, weight = FontWeight.Medium),
+    Font(googleFont = geist, fontProvider = provider, weight = FontWeight.SemiBold),
+    Font(googleFont = geist, fontProvider = provider, weight = FontWeight.Bold),
+    Font(googleFont = geist, fontProvider = provider, weight = FontWeight.ExtraBold),
 )
 
-// Older names, kept so existing call sites compile; the monospace face is gone.
+val MonoFamily = FontFamily(
+    Font(googleFont = geistMono, fontProvider = provider, weight = FontWeight.Normal),
+    Font(googleFont = geistMono, fontProvider = provider, weight = FontWeight.Medium),
+)
+
+// Older names, kept so existing call sites compile.
 val SerifFamily = HeadlineFamily
 val SansFamily = BodyFamily
-val MonoFamily = BodyFamily

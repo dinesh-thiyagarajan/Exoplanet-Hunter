@@ -528,19 +528,6 @@ internal fun InsightsCard(insights: List<String>) {
     }
 }
 
-/** A placeholder for the ad slot while ads are switched off. */
-@Composable
-internal fun DashedBox(modifier: Modifier = Modifier) {
-    Box(
-        modifier
-            .fillMaxWidth()
-            .height(1.dp)
-            .drawBehind {
-                drawLine(InkTextFaint, Offset.Zero, Offset(size.width, 0f), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 6f)))
-            }
-    )
-}
-
 @Preview
 @Composable
 private fun PlanetSummaryCardPreview() = PreviewSurface {

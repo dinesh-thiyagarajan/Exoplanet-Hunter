@@ -1,6 +1,5 @@
 package com.app.exoplanethunter.presentation.screens.planetlist
 
-import android.app.Activity
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -59,7 +58,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.SpanStyle
@@ -70,10 +68,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.app.exoplanethunter.R
-import com.app.exoplanethunter.ads.AdBannerCard
-import com.app.exoplanethunter.ads.bannerAdsVisible
-import com.app.exoplanethunter.ads.rememberBannerAdPool
-import com.app.exoplanethunter.ads.InterstitialAdController
 import com.app.exoplanethunter.exoplanet.domain.model.Exoplanet
 import com.app.exoplanethunter.presentation.components.AlmanacChip
 import com.app.exoplanethunter.presentation.components.AlmanacOutlinedButton
@@ -112,9 +106,7 @@ fun PlanetListScreen(
     val animatedPlanetIds = remember { mutableSetOf<Long>() }
     val headerState = rememberCollapsingHeaderState()
     val focusManager = LocalFocusManager.current
-    val adPool = rememberBannerAdPool()
     var showSortSheet by remember { mutableStateOf(false) }
-    val activity = LocalContext.current as? Activity
 
     // New filter / search / sort results start at the top, not at the old list's position.
     var handledScrollReset by rememberSaveable { mutableIntStateOf(viewModel.scrollResetCount) }
@@ -240,7 +232,6 @@ fun PlanetListScreen(
                     )
                 }
             } else {
-                val showAds = bannerAdsVisible()
                 LazyColumn(
                     state = listState,
                     contentPadding = PaddingValues(
@@ -272,9 +263,6 @@ fun PlanetListScreen(
                                     }
                                 }
                             )
-                        }
-                        if (showAds && (index + 1) % 5 == 0 && index < planets.size - 1) {
-                            item(key = "ad_planet_$index") { AdBannerCard(pool = adPool, slot = index / 5) }
                         }
                     }
                 }
@@ -324,7 +312,7 @@ fun PlanetListScreen(
                         if (selected.size == 2) {
                             val a = selected[0]; val b = selected[1]
                             viewModel.trackComparison(a, b)
-                            InterstitialAdController.maybeShow(activity) { onCompare(a.id, b.id) }
+                            onCompare(a.id, b.id)
                             viewModel.exitCompareMode()
                         }
                     }

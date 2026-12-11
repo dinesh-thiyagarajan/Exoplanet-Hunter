@@ -201,8 +201,10 @@ fun SplashScreen(
                     withStyle(SpanStyle(color = Matcha)) { append(stringResource(R.string.splash_title_line2)) }
                 },
                 fontFamily = HeadlineFamily,
-                fontSize = 54.sp,
-                lineHeight = 51.sp,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 50.sp,
+                lineHeight = 54.sp,
+                letterSpacing = (-1.5).sp,
                 color = InkText,
                 modifier = Modifier
                     .padding(start = 32.dp, end = 32.dp)

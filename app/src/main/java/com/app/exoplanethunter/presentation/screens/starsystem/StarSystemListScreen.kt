@@ -34,9 +34,6 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.app.exoplanethunter.R
-import com.app.exoplanethunter.ads.AdBannerCard
-import com.app.exoplanethunter.ads.bannerAdsVisible
-import com.app.exoplanethunter.ads.rememberBannerAdPool
 import com.app.exoplanethunter.exoplanet.domain.model.StarSystemSummary
 import com.app.exoplanethunter.presentation.components.AlmanacChip
 import com.app.exoplanethunter.presentation.components.AppIcons
@@ -71,7 +68,6 @@ fun StarSystemListScreen(
     val animatedSystemIds = remember { mutableSetOf<Long>() }
     val headerState = rememberCollapsingHeaderState()
     val focusManager = LocalFocusManager.current
-    val adPool = rememberBannerAdPool()
 
     // New filter results start at the top, not at the old list's position.
     var handledScrollReset by rememberSaveable { mutableIntStateOf(viewModel.scrollResetCount) }
@@ -140,7 +136,6 @@ fun StarSystemListScreen(
                     )
                 }
             } else {
-                val showAds = bannerAdsVisible()
                 LazyColumn(
                     state = listState,
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = headerHeight + 4.dp, bottom = 16.dp),
@@ -161,12 +156,6 @@ fun StarSystemListScreen(
                                     onSystemClick(system.id)
                                 },
                             )
-                        }
-                        // Ad after every 5th item
-                        if (showAds && (index + 1) % 5 == 0 && index < systems.size - 1) {
-                            item(key = "ad_system_$index") {
-                                AdBannerCard(pool = adPool, slot = index / 5)
-                            }
                         }
                     }
                 }

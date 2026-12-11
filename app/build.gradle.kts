@@ -1,23 +1,9 @@
-import java.util.Properties
-
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.google.services)
     alias(libs.plugins.firebase.crashlytics)
 }
-
-// Read local.properties for ad configuration
-val localProperties = Properties().apply {
-    val localPropsFile = rootProject.file("local.properties")
-    if (localPropsFile.exists()) {
-        localPropsFile.inputStream().use { load(it) }
-    }
-}
-
-val admobAppId: String = localProperties.getProperty("ADMOB_APP_ID", "")
-val admobAdUnitId: String = localProperties.getProperty("ADMOB_AD_UNIT_ID", "")
-val admobInterstitialAdUnitId: String = localProperties.getProperty("ADMOB_INTERSTITIAL_AD_UNIT_ID", "")
 
 android {
     namespace = "com.app.exoplanethunter"
@@ -27,23 +13,14 @@ android {
         applicationId = "com.app.exoplanethunter"
         minSdk = libs.versions.min.sdk.get().toInt()
         targetSdk = libs.versions.target.sdk.get().toInt()
-        versionCode = 43
-        versionName = "2.0.1"
+        versionCode = 44
+        versionName = "2.0.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
             useSupportLibrary = true
         }
 
-        // Inject ad config into BuildConfig. Whether ads are shown at all is controlled
-        // by Firebase Remote Config ("ads_enabled", default off) — see RemoteConfigManager.
-        buildConfigField("String", "ADMOB_AD_UNIT_ID", "\"$admobAdUnitId\"")
-        buildConfigField("String", "ADMOB_INTERSTITIAL_AD_UNIT_ID", "\"$admobInterstitialAdUnitId\"")
-        // Ads are decided per release, not remotely. Off: set to true to ship a build with ads.
-        buildConfigField("boolean", "ADS_ENABLED", "false")
-
-        // Manifest placeholder for AdMob App ID
-        manifestPlaceholders["ADMOB_APP_ID"] = admobAppId
     }
 
     buildTypes {
@@ -88,7 +65,6 @@ dependencies {
     // Feature modules
     implementation(project(":exoplanet"))
     implementation(project(":ml"))
-    implementation(project(":ads"))
     implementation(project(":analytics"))
 
     // Core

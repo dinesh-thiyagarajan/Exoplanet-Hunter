@@ -19,7 +19,6 @@ coroutines = "1.7.3"
 firebase-bom = "33.7.0"
 google-services = "4.4.2"
 firebase-crashlytics-plugin = "3.0.2"
-play-services-ads = "23.6.0"
 tensorflow-lite = "2.17.0"
 tensorflow-lite-support = "0.4.4"
 junit = "4.13.2"
@@ -95,8 +94,6 @@ firebase-crashlytics = { group = "com.google.firebase", name = "firebase-crashly
 firebase-analytics = { group = "com.google.firebase", name = "firebase-analytics" }
 firebase-config = { group = "com.google.firebase", name = "firebase-config" }
 
-# AdMob
-play-services-ads = { group = "com.google.android.gms", name = "play-services-ads", version.ref = "play-services-ads" }
 
 # TensorFlow Lite
 tensorflow-lite = { group = "org.tensorflow", name = "tensorflow-lite", version.ref = "tensorflow-lite" }

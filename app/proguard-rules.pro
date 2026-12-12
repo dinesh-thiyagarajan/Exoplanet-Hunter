@@ -1,4 +1,4 @@
-# Project-specific R8 rules. Most libraries (Room, WorkManager, Firebase, AdMob, OkHttp,
+# Project-specific R8 rules. Most libraries (Room, WorkManager, Firebase, OkHttp,
 # Koin, Compose) ship their own consumer rules; only the gaps are covered here.
 
 # Keep line numbers so Crashlytics stack traces stay readable. The Crashlytics Gradle
